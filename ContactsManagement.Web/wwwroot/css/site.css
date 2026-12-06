@@ -1,0 +1,45 @@
+﻿b
+body {
+    font-family: 'Vazirmatn', sans-serif;
+    background-color: #f5f7fb;
+    color: #18243A;
+    direction: rtl;
+}
+
+button,
+input,
+textarea {
+    font-family: inherit;
+}
+
+.navbar {
+    min-height: 70px;
+}
+
+.card {
+    border-radius: 16px;
+}
+
+.table {
+    vertical-align: middle;
+}
+
+    .table thead th {
+        background-color: #f0f4fb;
+        color: #18243A;
+        padding: 16px;
+        white-space: nowrap;
+    }
+
+    .table tbody td {
+        padding: 16px;
+    }
+
+.btn {
+    border-radius: 8px;
+}
+
+.form-control {
+    border-radius: 10px;
+    padding: 12px;
+}
