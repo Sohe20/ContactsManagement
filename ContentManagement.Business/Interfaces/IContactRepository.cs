@@ -1,14 +1,9 @@
 ﻿
-using ContactsManagement.Web.Models;
-using System.Collections.Generic;
-using System.Threading.Tasks;
+using ContactsManagement.Business.Models;
 
-
-
-
-namespace ContactsManagement.Web.Interfaces
+namespace ContactsManagement.Business.Interfaces
 {
-    public interface IContactService
+    public interface IContactRepository
     {
         Task<IEnumerable<Contact>> GetAllAsync();
 
@@ -18,9 +13,7 @@ namespace ContactsManagement.Web.Interfaces
 
         Task UpdateAsync(Contact contact);
 
-
         Task DeleteAsync(int id);
-
 
         Task<IEnumerable<Contact>> SearchAsync(string searchTerm);
     }

@@ -1,6 +1,6 @@
 <Solution>
   <Project Path="ContactsManagement.Web/ContactsManagement.Web.csproj" />
-  <Project Path="ContentManagement.Business/ContentManagement.Business.csproj" />
-  <Project Path="ContentManagement.Data/ContentManagement.Data.csproj" />
-  <Project Path="ContentManagement.Tests/ContentManagement.Tests.csproj" />
+  <Project Path="ContentManagement.Business/ContactsManagement.Business.csproj" />
+  <Project Path="ContentManagement.Data/ContactsManagement.Data.csproj" />
+  <Project Path="ContentManagement.Tests/ContactsManagement.Tests.csproj" />
 </Solution>
