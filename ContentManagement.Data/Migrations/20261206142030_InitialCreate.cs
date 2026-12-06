@@ -2,7 +2,7 @@
 
 #nullable disable
 
-namespace ContentManagement.Data.Migrations
+namespace ContactsManagement.Data.Migrations
 {
     /// <inheritdoc />
     public partial class InitialCreate : Migration

@@ -1,8 +1,6 @@
-﻿using ContactsManagement.Business.Interfaces;
+﻿
+using ContactsManagement.Business.Interfaces;
 using Microsoft.AspNetCore.Mvc;
-
-
-
 
 namespace ContactsManagement.Web.Controllers
 {
@@ -15,9 +13,10 @@ namespace ContactsManagement.Web.Controllers
             _contactService = contactService;
         }
 
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
-            return View();
+            var contacts = await _contactService.GetAllAsync();
+            return View(contacts);
         }
     }
 }

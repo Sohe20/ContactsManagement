@@ -1,72 +1,52 @@
-﻿
-using ContactsManagement.Business.Interfaces;
-using ContactsManagement.Data.Context;
-using ContactsManagement.Data.Models;
-using Microsoft.EntityFrameworkCore;
+﻿using ContactsManagement.Business.Interfaces;
+using ContactsManagement.Business.Models;
 
 namespace ContactsManagement.Business.Services
 {
     public class ContactService : IContactService
     {
-       private readonly AppDbContext _context;
+        private readonly IContactRepository _repository;
 
-       public ContactService(AppDbContext context)
+        public ContactService(IContactRepository repository)
         {
-            _context = context;
+            _repository = repository;
         }
 
         // Get All Contacts
         public async Task<IEnumerable<Contact>> GetAllAsync()
         {
-            return await _context.Contacts.ToListAsync();
+            return await _repository.GetAllAsync();
         }
 
-        // Get contact by ID
+        // Get Contact By ID
         public async Task<Contact?> GetByIdAsync(int id)
         {
-            return await _context.Contacts.FindAsync(id);
+            return await _repository.GetByIdAsync(id);
         }
 
-
-        // Create contact
-        public async Task CreateAsync(Contact contact) 
+        // Create Contact
+        public async Task CreateAsync(Contact contact)
         {
-            await _context.Contacts.AddAsync(contact);
-            await _context.SaveChangesAsync();
+            await _repository.CreateAsync(contact);
         }
 
-
-        // Update contact 
-        public async Task UpdateAsync(Contact contact) 
+        // Update Contact
+        public async Task UpdateAsync(Contact contact)
         {
-             _context.Contacts.Update(contact);
-            await _context.SaveChangesAsync();
+            await _repository.UpdateAsync(contact);
         }
 
-        // Delete contact
-        public async Task DeleteAsync(int id) 
+        // Delete Contact
+        public async Task DeleteAsync(int id)
         {
-            var contact = await _context.Contacts.FindAsync(id);
-
-            if (contact != null) { 
-               _context.Contacts.Remove(contact);
-                await _context.SaveChangesAsync();
-            }
+            await _repository.DeleteAsync(id);
         }
 
-
-        // Search contact
-        public async Task<IEnumerable<Contact>> SearchAsync(string searchTerm) 
+        // Search Contact
+        public async Task<IEnumerable<Contact>> SearchAsync(string searchTerm)
         {
-            return await _context.Contacts
-                 .Where(c =>
-                   c.FirstName.Contains(searchTerm) ||
-                   c.LastName.Contains(searchTerm) ||
-                   c.PhoneNumber.Contains(searchTerm))
-                 .ToListAsync();
-        
+            return await _repository.SearchAsync(searchTerm);
         }
-
-
     }
 }
+
