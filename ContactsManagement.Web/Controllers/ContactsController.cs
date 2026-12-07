@@ -14,6 +14,7 @@ namespace ContactsManagement.Web.Controllers
             _contactService = contactService;
         }
 
+        // Contacts List
         public async Task<IActionResult> Index()
         {
             var contacts = await _contactService.GetAllAsync();
@@ -27,7 +28,9 @@ namespace ContactsManagement.Web.Controllers
         {
             if (!ModelState.IsValid)
             {
-                TempData["ErrorMessage"] = "اطلاعات فرم معتبر نیست.";
+                TempData["ErrorMessage"] =
+                    "اطلاعات فرم معتبر نیست.";
+
                 return RedirectToAction(nameof(Index));
             }
 
@@ -38,16 +41,16 @@ namespace ContactsManagement.Web.Controllers
                 TempData["SuccessMessage"] =
                     "مخاطب با موفقیت ثبت شد.";
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 TempData["ErrorMessage"] =
-                    ex.InnerException?.Message ?? ex.Message;
+                    "خطا در ثبت مخاطب. لطفاً دوباره تلاش کنید.";
             }
 
             return RedirectToAction(nameof(Index));
         }
 
-        // Edit Contact - GET
+        // Get Contact Details for Edit Modal
         [HttpGet]
         public async Task<IActionResult> Edit(int id)
         {
@@ -58,10 +61,10 @@ namespace ContactsManagement.Web.Controllers
                 return NotFound();
             }
 
-            return View(contact);
+            return Json(contact);
         }
 
-        // Edit Contact - POST
+        // Edit Contact
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, Contact contact)
@@ -73,27 +76,72 @@ namespace ContactsManagement.Web.Controllers
 
             if (!ModelState.IsValid)
             {
-                return View(contact);
+                TempData["ErrorMessage"] =
+                    "اطلاعات وارد شده معتبر نیست.";
+
+                return RedirectToAction(nameof(Index));
             }
 
-            var existingContact =
-                await _contactService.GetByIdAsync(id);
-
-            if (existingContact == null)
+            try
             {
-                return NotFound();
+                var existingContact =
+                    await _contactService.GetByIdAsync(id);
+
+                if (existingContact == null)
+                {
+                    TempData["ErrorMessage"] =
+                        "مخاطب موردنظر پیدا نشد.";
+
+                    return RedirectToAction(nameof(Index));
+                }
+
+                existingContact.FirstName = contact.FirstName;
+                existingContact.LastName = contact.LastName;
+                existingContact.PhoneNumber = contact.PhoneNumber;
+                existingContact.Email = contact.Email;
+                existingContact.Address = contact.Address;
+
+                await _contactService.UpdateAsync(existingContact);
+
+                TempData["SuccessMessage"] =
+                    "اطلاعات مخاطب با موفقیت ویرایش شد.";
+            }
+            catch (Exception)
+            {
+                TempData["ErrorMessage"] =
+                    "خطا در ویرایش مخاطب.";
             }
 
-            existingContact.FirstName = contact.FirstName;
-            existingContact.LastName = contact.LastName;
-            existingContact.PhoneNumber = contact.PhoneNumber;
-            existingContact.Email = contact.Email;
-            existingContact.Address = contact.Address;
+            return RedirectToAction(nameof(Index));
+        }
 
-            await _contactService.UpdateAsync(existingContact);
+        // Delete Contact
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Delete(int id)
+        {
+            try
+            {
+                var contact = await _contactService.GetByIdAsync(id);
 
-            TempData["SuccessMessage"] =
-                "اطلاعات مخاطب با موفقیت ویرایش شد.";
+                if (contact == null)
+                {
+                    TempData["ErrorMessage"] =
+                        "مخاطب موردنظر پیدا نشد.";
+
+                    return RedirectToAction(nameof(Index));
+                }
+
+                await _contactService.DeleteAsync(id);
+
+                TempData["SuccessMessage"] =
+                    "مخاطب با موفقیت حذف شد.";
+            }
+            catch (Exception)
+            {
+                TempData["ErrorMessage"] =
+                    "خطا در حذف مخاطب.";
+            }
 
             return RedirectToAction(nameof(Index));
         }

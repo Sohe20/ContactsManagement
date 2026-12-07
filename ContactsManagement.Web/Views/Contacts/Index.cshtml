@@ -2,285 +2,947 @@
 
 @{
     ViewData["Title"] = "مدیریت مخاطبین";
+
+    var contacts = Model?.ToList()
+        ?? new List<ContactsManagement.Business.Models.Contact>();
+
+    var totalContacts = contacts.Count;
+    var totalEmails = contacts.Count(c => !string.IsNullOrWhiteSpace(c.Email));
+    var totalAddresses = contacts.Count(c => !string.IsNullOrWhiteSpace(c.Address));
 }
 
-<div class="container-fluid py-4" dir="rtl">
+<link rel="stylesheet" href="~/css/contacts.css" asp-append-version="true" />
+<link rel="stylesheet"  href="~/css/contacts.css" asp-append-version="true" />
+<link rel="stylesheet"  href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
 
-    @if (TempData["SuccessMessage"] != null)
-    {
-        <div class="alert alert-success alert-dismissible fade show"
-             role="alert">
+<div class="contacts-app" dir="rtl">
 
-            @TempData["SuccessMessage"]
+    <!-- Sidebar -->
+    <aside class="contacts-sidebar">
 
-            <button type="button" class="btn-close ms-0"
-                    data-bs-dismiss="alert"></button>
-        </div>
-    }
-
-
-    @if (TempData["ErrorMessage"] != null)
-    {
-        <div class="alert alert-danger">
-            @TempData["ErrorMessage"]
-        </div>
-    }
-
-    <!-- Header -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h2 class="fw-bold mb-1">مدیریت مخاطبین</h2>
-            <p class="text-muted mb-0">دفترچه تلفن شخصی شما</p>
-        </div>
-
-        <button 
-            class="btn btn-primary px-4"
-            data-bs-toggle="modal"
-                data-bs-target="#createContactModal">
-            + افزودن مخاطب
-        </button>
-    </div>
-
-    <!-- Welcome Card -->
-    <div class="card border-0 shadow-sm rounded-4 mb-4"
-         style="background: linear-gradient(120deg, #18243A, #315B91);">
-        <div class="card-body p-4 text-white">
-            <h4 class="fw-bold">به دفترچه تلفن خوش آمدید</h4>
-            <p class="mb-0 opacity-75">
-                تمام مخاطبین خود را در یک مکان مدیریت کنید.
-            </p>
-        </div>
-    </div>
-
-    <!-- Search -->
-    <div class="card border-0 shadow-sm rounded-4 mb-4">
-        <div class="card-body p-3">
-            <input type="text"
-                   id="searchInput"
-                   class="form-control"
-                   placeholder="جستجو بر اساس نام یا شماره تماس..." />
-        </div>
-    </div>
-
-    <!-- Contacts Table -->
-    <div class="card border-0 shadow-sm rounded-4">
-        <div class="card-body p-4">
-
-            <h5 class="fw-bold mb-4">لیست مخاطبین</h5>
-
-            <div class="table-responsive">
-                <table class="table table-hover align-middle text-center">
-                    <thead class="table-light">
-                        <tr>
-                            <th>ردیف</th>
-                            <th>نام و نام خانوادگی</th>
-                            <th>شماره تماس</th>
-                            <th>ایمیل</th>
-                            <th>آدرس</th>
-                            <th>عملیات</th>
-                        </tr>
-                    </thead>
-
-                    
-                    <tbody id="contactsTableBody">
-                       @if (Model != null && Model.Any())
-                        {
-                          var index = 1;
-
-                        foreach (var contact in Model)
-                        {
-                         <tr class="contact-row">
-                          <td>@index</td>
-
-                         <td class="fw-semibold">
-                    @contact.FirstName @contact.LastName
-                </td>
-
-                <td dir="ltr">@contact.PhoneNumber</td>
-
-                <td>@(contact.Email ?? "-")</td>
-
-                <td>@(contact.Address ?? "-")</td>
-
-                <td>
-                     <a asp-controller="Contacts"
-                         asp-action="Edit"
-                         asp-route-id="@contact.Id"
-                         class="btn btn-sm btn-outline-primary">
-                               ویرایش
-                      </a>
-
-                    <button class="btn btn-sm btn-outline-danger">
-                        حذف
-                    </button>
-                </td>
-            </tr>
-
-            index++;
-        }
-
-        <tr id="noSearchResult" style="display:none;">
-            <td colspan="6" class="py-4 text-muted">
-                مخاطبی با مشخصات واردشده پیدا نشد.
-            </td>
-        </tr>
-    }
-    else
-    {
-        <tr>
-            <td colspan="6" class="py-5 text-muted">
-                هنوز مخاطبی ثبت نشده است.
-            </td>
-        </tr>
-    }
-</tbody>
-
-                </table>
+        <div class="sidebar-brand">
+            <div class="brand-icon">
+                <i class="bi bi-person-lines-fill"></i>
             </div>
 
+            <div>
+                <h4>Contact<span>ly</span></h4>
+                <small>CONTACT MANAGEMENT</small>
+            </div>
         </div>
-    </div>
+
+        <div class="sidebar-section-title">منوی اصلی</div>
+
+        <nav class="sidebar-nav">
+
+            <a href="@Url.Action("Index", "Contacts")"
+               class="sidebar-link active">
+                <i class="bi bi-grid-1x2-fill"></i>
+                <span>داشبورد</span>
+            </a>
+
+            <a href="#contacts-list" class="sidebar-link">
+                <i class="bi bi-people"></i>
+                <span>مخاطبین</span>
+                <span class="sidebar-count">@totalContacts</span>
+            </a>
+
+            <a href="#contacts-search" class="sidebar-link">
+                <i class="bi bi-search"></i>
+                <span>جستجوی مخاطب</span>
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="sidebar-help-icon">
+                <i class="bi bi-journal-check"></i>
+            </div>
+
+            <h6>دفترچه تلفن شما</h6>
+            <p>تمام اطلاعات مخاطبین خود را در یک مکان مدیریت کنید.</p>
+        </div>
+
+        <div class="sidebar-footer">
+            <div class="sidebar-footer-icon">
+                <i class="bi bi-shield-check"></i>
+            </div>
+            <span>Contact Management System</span>
+        </div>
+
+    </aside>
 
 
-    
-    <!-- Create Contact Modal -->
-    <div class="modal fade" id="createContactModal" tabindex="-1"
-         aria-labelledby="createContactModalLabel" aria-hidden="true">
+    <!-- Main Content -->
+    <main class="contacts-main">
 
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content border-0 shadow rounded-4">
+        <!-- Topbar -->
+        <header class="contacts-topbar">
 
-                <div class="modal-header">
-                    <h5 class="modal-title fw-bold" id="createContactModalLabel">
-                        افزودن مخاطب جدید
-                    </h5>
+            <div class="topbar-title">
+                <span class="breadcrumb-text">صفحات / داشبورد</span>
+                <h2>مدیریت مخاطبین</h2>
+            </div>
 
-                    <button type="button" class="btn-close ms-0"
-                            data-bs-dismiss="modal"
-                            aria-label="Close"></button>
+            <div class="topbar-actions">
+
+                <div class="topbar-date">
+                    <i class="bi bi-calendar3"></i>
+                    <span id="currentDate"></span>
                 </div>
 
-                <form asp-controller="Contacts"
-                      asp-action="Create"
-                      method="post">
-
-                    @Html.AntiForgeryToken()
-
-                    <div class="modal-body">
-
-                        <div class="mb-3">
-                            <label class="form-label">نام</label>
-                            <input type="text"
-                                   name="FirstName"
-                                   class="form-control"
-                                   placeholder="نام مخاطب"
-                                   required />
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label">نام خانوادگی</label>
-                            <input type="text"
-                                   name="LastName"
-                                   class="form-control"
-                                   placeholder="نام خانوادگی"
-                                   required />
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label">شماره تماس</label>
-                            <input type="tel"
-                                   name="PhoneNumber"
-                                   class="form-control"
-                                   placeholder="09123456789"
-                                   required />
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label">ایمیل</label>
-                            <input type="email"
-                                   name="Email"
-                                   class="form-control"
-                                   placeholder="example@email.com" />
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label">آدرس</label>
-                            <textarea name="Address"
-                                      class="form-control"
-                                      rows="3"
-                                      placeholder="آدرس مخاطب"></textarea>
-                        </div>
-
+                <div class="user-profile">
+                    <div class="user-avatar">A</div>
+                    <div class="user-info">
+                        <strong>مدیر سیستم</strong>
+                        <small>Administrator</small>
                     </div>
-
-                    <div class="modal-footer">
-                        <button type="button"
-                                class="btn btn-light"
-                                data-bs-dismiss="modal">
-                            انصراف
-                        </button>
-
-                        <button type="submit" class="btn btn-primary px-4">
-                            ثبت مخاطب
-                        </button>
-                    </div>
-
-                </form>
+                </div>
 
             </div>
+
+        </header>
+
+
+        <div class="contacts-content">
+
+            <!-- Alerts -->
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="custom-alert alert-success-custom">
+                    <i class="bi bi-check-circle-fill"></i>
+                    <span>@TempData["SuccessMessage"]</span>
+                    <button type="button" class="alert-close"
+                            onclick="this.parentElement.remove()">
+                        ×
+                    </button>
+                </div>
+            }
+
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="custom-alert alert-danger-custom">
+                    <i class="bi bi-exclamation-circle-fill"></i>
+                    <span>@TempData["ErrorMessage"]</span>
+                    <button type="button" class="alert-close"
+                            onclick="this.parentElement.remove()">
+                        ×
+                    </button>
+                </div>
+            }
+
+
+            <!-- Welcome Section -->
+            <section class="welcome-section">
+
+                <div class="welcome-content">
+                    <span class="welcome-label">CONTACT MANAGEMENT</span>
+
+                    <h1>مخاطبین خود را هوشمندانه مدیریت کنید.</h1>
+
+                    <p>
+                        تمام اطلاعات تماس، ایمیل و آدرس‌هایتان
+                        همیشه در دسترس شما هستند.
+                    </p>
+
+                    <button class="primary-button welcome-button"
+                            data-bs-toggle="modal"
+                            data-bs-target="#createContactModal">
+                        <i class="bi bi-plus-lg"></i>
+                        افزودن مخاطب جدید
+                    </button>
+                </div>
+
+                <div class="welcome-decoration">
+                    <div class="decoration-circle circle-one"></div>
+                    <div class="decoration-circle circle-two"></div>
+                    <i class="bi bi-person-lines-fill"></i>
+                </div>
+
+            </section>
+
+
+            <!-- Statistics -->
+            <section class="stats-grid">
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <div class="stat-icon stat-blue">
+                            <i class="bi bi-people-fill"></i>
+                        </div>
+                        <span class="stat-label">کل مخاطبین</span>
+                    </div>
+
+                    <div class="stat-value">@totalContacts</div>
+
+                    <div class="stat-description">
+                        تعداد مخاطبین ثبت شده
+                    </div>
+                </div>
+
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <div class="stat-icon stat-purple">
+                            <i class="bi bi-envelope-fill"></i>
+                        </div>
+                        <span class="stat-label">ایمیل‌ها</span>
+                    </div>
+
+                    <div class="stat-value">@totalEmails</div>
+
+                    <div class="stat-description">
+                        مخاطبین دارای ایمیل
+                    </div>
+                </div>
+
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <div class="stat-icon stat-orange">
+                            <i class="bi bi-geo-alt-fill"></i>
+                        </div>
+                        <span class="stat-label">آدرس‌ها</span>
+                    </div>
+
+                    <div class="stat-value">@totalAddresses</div>
+
+                    <div class="stat-description">
+                        مخاطبین دارای آدرس
+                    </div>
+                </div>
+
+            </section>
+
+
+            <!-- Contacts Section -->
+            <section class="contacts-panel" id="contacts-list">
+
+                <div class="panel-header">
+
+                    <div>
+                        <h3>لیست مخاطبین</h3>
+                        <p>اطلاعات و مشخصات مخاطبین ثبت شده</p>
+                    </div>
+
+                    <div class="panel-actions">
+
+                        <div class="search-box" id="contacts-search">
+                            <i class="bi bi-search"></i>
+
+                            <input type="text"
+                                   id="searchInput"
+                                   placeholder="جستجوی نام، شماره یا ایمیل..." />
+
+                            <button type="button" id="clearSearch"
+                                    title="پاک کردن جستجو">
+                                <i class="bi bi-x"></i>
+                            </button>
+                        </div>
+
+                        <button class="primary-button add-contact-button"
+                                data-bs-toggle="modal"
+                                data-bs-target="#createContactModal">
+                            <i class="bi bi-plus-lg"></i>
+                            افزودن
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <div class="table-container">
+
+                    <table class="contacts-table">
+
+                        <thead>
+                            <tr>
+                                <th>مخاطب</th>
+                                <th>شماره تماس</th>
+                                <th>ایمیل</th>
+                                <th>آدرس</th>
+                                <th>عملیات</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="contactsTableBody">
+
+                            @foreach (var contact in contacts)
+                            {
+                                var initials =
+                                    (contact.FirstName?.Length > 0
+                                        ? contact.FirstName.Substring(0, 1)
+                                        : "") +
+                                    (contact.LastName?.Length > 0
+                                        ? contact.LastName.Substring(0, 1)
+                                        : "");
+
+                                <tr class="contact-row">
+
+                                    <td>
+                                        <div class="contact-person">
+
+                                            <div class="contact-avatar">
+                                                @initials
+                                            </div>
+
+                                            <div class="contact-details">
+                                                <strong>
+                                                    @contact.FirstName @contact.LastName
+                                                </strong>
+
+                                                <small>
+                                                    شناسه: #@contact.Id
+                                                </small>
+                                            </div>
+
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <span class="contact-phone" dir="ltr">
+                                            @contact.PhoneNumber
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        @if (!string.IsNullOrWhiteSpace(contact.Email))
+                                        {
+                                            <span class="contact-email" dir="ltr">
+                                                @contact.Email
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="empty-value">ثبت نشده</span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        <span class="contact-address">
+                                            @(string.IsNullOrWhiteSpace(contact.Address)
+                                                ? "ثبت نشده"
+                                                : contact.Address)
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <div class="action-buttons">
+
+                                            <button type="button"
+                                                    class="action-btn edit-btn"
+                                                    title="ویرایش"
+                                                    data-contact-id="@contact.Id"
+                                                    data-edit-url="@Url.Action("Edit", "Contacts", new { id = contact.Id })">
+
+                                                <i class="bi bi-pencil-square"></i>
+                                            </button>
+
+
+                                            <button type="button"
+                                                    class="action-btn delete-btn"
+                                                    title="حذف"
+                                                    data-contact-id="@contact.Id"
+                                                    data-contact-name="@($"{contact.FirstName} {contact.LastName}")">
+
+                                                <i class="bi bi-trash3"></i>
+                                            </button>
+
+                                        </div>
+                                    </td>
+
+                                </tr>
+                            }
+
+                            <tr id="noSearchResult" style="display:none;">
+                                <td colspan="5">
+                                    <div class="empty-state">
+                                        <i class="bi bi-search"></i>
+                                        <strong>مخاطبی پیدا نشد</strong>
+                                        <span>عبارت جستجو را تغییر دهید.</span>
+                                    </div>
+                                </td>
+                            </tr>
+
+                            @if (!contacts.Any())
+                            {
+                                <tr id="emptyContacts">
+                                    <td colspan="5">
+                                        <div class="empty-state">
+                                            <i class="bi bi-people"></i>
+                                            <strong>هنوز مخاطبی ثبت نشده است</strong>
+                                            <span>برای شروع، اولین مخاطب خود را اضافه کنید.</span>
+
+                                            <button class="primary-button"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#createContactModal">
+                                                افزودن اولین مخاطب
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <div class="table-footer">
+                    <span>
+                        تعداد مخاطبین:
+                        <strong>@totalContacts</strong>
+                    </span>
+
+                    <span class="table-footer-status">
+                        <i class="bi bi-check-circle-fill"></i>
+                        اطلاعات به‌روز است
+                    </span>
+                </div>
+
+            </section>
+
+
+            <!-- Page Footer -->
+            <footer class="contacts-page-footer">
+                <span>© @DateTime.Now.Year Contactly</span>
+                <span>Contact Management System</span>
+            </footer>
+
         </div>
+
+    </main>
+
+</div>
+
+
+<!-- CREATE MODAL -->
+<div class="modal fade custom-contact-modal"
+     id="createContactModal"
+     tabindex="-1"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content">
+
+            <form asp-controller="Contacts"
+                  asp-action="Create"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <div class="custom-modal-header">
+
+                    <div class="modal-heading-icon blue-heading">
+                        <i class="bi bi-person-plus"></i>
+                    </div>
+
+                    <div>
+                        <h5>افزودن مخاطب جدید</h5>
+                        <p>اطلاعات مخاطب جدید را وارد کنید.</p>
+                    </div>
+
+                    <button type="button"
+                            class="modal-close"
+                            data-bs-dismiss="modal">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+
+                </div>
+
+
+                <div class="modal-body custom-modal-body">
+
+                    <div class="form-group-custom">
+                        <label for="createFirstName">نام</label>
+                        <input type="text"
+                               id="createFirstName"
+                               name="FirstName"
+                               class="custom-input"
+                               placeholder="نام مخاطب"
+                               required />
+                    </div>
+
+                    <div class="form-group-custom">
+                        <label for="createLastName">نام خانوادگی</label>
+                        <input type="text"
+                               id="createLastName"
+                               name="LastName"
+                               class="custom-input"
+                               placeholder="نام خانوادگی"
+                               required />
+                    </div>
+
+                    <div class="form-group-custom">
+                        <label for="createPhone">شماره تماس</label>
+                        <input type="tel"
+                               id="createPhone"
+                               name="PhoneNumber"
+                               class="custom-input"
+                               placeholder="09123456789"
+                               required />
+                    </div>
+
+                    <div class="form-group-custom">
+                        <label for="createEmail">ایمیل</label>
+                        <input type="email"
+                               id="createEmail"
+                               name="Email"
+                               class="custom-input"
+                               placeholder="example@email.com" />
+                    </div>
+
+                    <div class="form-group-custom">
+                        <label for="createAddress">آدرس</label>
+                        <textarea id="createAddress"
+                                  name="Address"
+                                  class="custom-input"
+                                  rows="3"
+                                  placeholder="آدرس مخاطب"></textarea>
+                    </div>
+
+                </div>
+
+
+                <div class="custom-modal-footer">
+
+                    <button type="button"
+                            class="secondary-button"
+                            data-bs-dismiss="modal">
+                        انصراف
+                    </button>
+
+                    <button type="submit" class="primary-button">
+                        <i class="bi bi-check-lg"></i>
+                        ثبت مخاطب
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
     </div>
 
 </div>
 
-  
+
+<!-- EDIT MODAL -->
+<div class="modal fade custom-contact-modal"
+     id="editContactModal"
+     tabindex="-1"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content">
+
+            <form asp-controller="Contacts"
+                  asp-action="Edit"
+                  method="post"
+                  id="editContactForm">
+
+                @Html.AntiForgeryToken()
+
+                <input type="hidden" name="Id" id="editContactId" />
+
+                <div class="custom-modal-header">
+
+                    <div class="modal-heading-icon purple-heading">
+                        <i class="bi bi-pencil-square"></i>
+                    </div>
+
+                    <div>
+                        <h5>ویرایش مخاطب</h5>
+                        <p>اطلاعات مخاطب را به‌روزرسانی کنید.</p>
+                    </div>
+
+                    <button type="button"
+                            class="modal-close"
+                            data-bs-dismiss="modal">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+
+                </div>
+
+
+                <div class="modal-body custom-modal-body">
+
+                    <div id="editError"
+                         class="custom-alert alert-danger-custom"
+                         style="display:none;"></div>
+
+                    <div class="form-group-custom">
+                        <label for="editFirstName">نام</label>
+                        <input type="text"
+                               id="editFirstName"
+                               name="FirstName"
+                               class="custom-input"
+                               required />
+                    </div>
+
+                    <div class="form-group-custom">
+                        <label for="editLastName">نام خانوادگی</label>
+                        <input type="text"
+                               id="editLastName"
+                               name="LastName"
+                               class="custom-input"
+                               required />
+                    </div>
+
+                    <div class="form-group-custom">
+                        <label for="editPhone">شماره تماس</label>
+                        <input type="tel"
+                               id="editPhone"
+                               name="PhoneNumber"
+                               class="custom-input"
+                               required />
+                    </div>
+
+                    <div class="form-group-custom">
+                        <label for="editEmail">ایمیل</label>
+                        <input type="email"
+                               id="editEmail"
+                               name="Email"
+                               class="custom-input" />
+                    </div>
+
+                    <div class="form-group-custom">
+                        <label for="editAddress">آدرس</label>
+                        <textarea id="editAddress"
+                                  name="Address"
+                                  class="custom-input"
+                                  rows="3"></textarea>
+                    </div>
+
+                </div>
+
+
+                <div class="custom-modal-footer">
+
+                    <button type="button"
+                            class="secondary-button"
+                            data-bs-dismiss="modal">
+                        انصراف
+                    </button>
+
+                    <button type="submit"
+                            class="primary-button"
+                            id="saveEditButton">
+                        <i class="bi bi-check-lg"></i>
+                        ذخیره تغییرات
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- DELETE MODAL -->
+<div class="modal fade custom-contact-modal"
+     id="deleteContactModal"
+     tabindex="-1"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+
+        <div class="modal-content">
+
+            <form asp-controller="Contacts"
+                  asp-action="Delete"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <input type="hidden" name="id" id="deleteContactId" />
+
+                <div class="delete-modal-content">
+
+                    <div class="delete-icon">
+                        <i class="bi bi-trash3"></i>
+                    </div>
+
+                    <h5>حذف مخاطب</h5>
+
+                    <p>
+                        آیا از حذف مخاطب
+                        <strong id="deleteContactName"></strong>
+                        اطمینان دارید؟
+                    </p>
+
+                    <span class="delete-warning">
+                        این عملیات قابل بازگشت نیست.
+                    </span>
+
+                </div>
+
+                <div class="custom-modal-footer delete-modal-footer">
+
+                    <button type="button"
+                            class="secondary-button"
+                            data-bs-dismiss="modal">
+                        انصراف
+                    </button>
+
+                    <button type="submit" class="danger-button">
+                        <i class="bi bi-trash3"></i>
+                        حذف مخاطب
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
 @section Scripts {
+
     <script>
-        const searchInput = document.getElementById("searchInput");
 
-        searchInput.addEventListener("input", function () {
+        document.addEventListener("DOMContentLoaded", function () {
 
-            const searchValue = normalizeText(this.value);
+            // Current Date
+            const dateElement = document.getElementById("currentDate");
 
+            if (dateElement) {
+                dateElement.textContent =
+                    new Intl.DateTimeFormat("fa-IR", {
+                        year: "numeric",
+                        month: "long",
+                        day: "numeric"
+                    }).format(new Date());
+            }
+
+
+            // Search
+            const searchInput = document.getElementById("searchInput");
+            const clearSearch = document.getElementById("clearSearch");
             const rows = document.querySelectorAll(".contact-row");
-
             const noResult = document.getElementById("noSearchResult");
 
-            let visibleCount = 0;
+            function normalizeText(text) {
+                return text
+                    .toLowerCase()
+                    .replace(/[۰-۹]/g, digit =>
+                        "۰۱۲۳۴۵۶۷۸۹".indexOf(digit))
+                    .replace(/[٠-٩]/g, digit =>
+                        "٠١٢٣٤٥٦٧٨٩".indexOf(digit))
+                    .replace(/ي/g, "ی")
+                    .replace(/ك/g, "ک")
+                    .trim();
+            }
 
-            rows.forEach(row => {
+            function searchContacts() {
 
-                const rowText = normalizeText(row.innerText);
+                const value = normalizeText(searchInput.value);
+                let visibleCount = 0;
 
-                if (rowText.includes(searchValue)) {
-                    row.style.display = "";
-                    visibleCount++;
-                } else {
-                    row.style.display = "none";
+                rows.forEach(row => {
+
+                    const rowText = normalizeText(row.innerText);
+
+                    const matches = rowText.includes(value);
+
+                    row.style.display = matches ? "" : "none";
+
+                    if (matches) {
+                        visibleCount++;
+                    }
+
+                });
+
+                if (noResult) {
+                    noResult.style.display =
+                        value !== "" && visibleCount === 0 ? "" : "none";
                 }
+
+                if (clearSearch) {
+                    clearSearch.style.display =
+                        searchInput.value ? "flex" : "none";
+                }
+            }
+
+            searchInput.addEventListener("input", searchContacts);
+
+            clearSearch.addEventListener("click", function () {
+                searchInput.value = "";
+                searchContacts();
+                searchInput.focus();
+            });
+
+
+            // Edit Modal
+            const editModalElement =
+                document.getElementById("editContactModal");
+
+            const editModal =
+                bootstrap.Modal.getOrCreateInstance(editModalElement);
+
+            const editForm =
+                document.getElementById("editContactForm");
+
+            const editError =
+                document.getElementById("editError");
+
+            const saveEditButton =
+                document.getElementById("saveEditButton");
+
+
+            document.querySelectorAll(".edit-btn").forEach(button => {
+
+                button.addEventListener("click", async function () {
+
+                    const url = this.dataset.editUrl;
+
+                    this.disabled = true;
+
+                    editError.style.display = "none";
+
+                    saveEditButton.disabled = true;
+
+                    try {
+
+                        const response = await fetch(url, {
+                            method: "GET",
+                            headers: {
+                                "Accept": "application/json"
+                            }
+                        });
+
+                        if (!response.ok) {
+                            throw new Error("دریافت اطلاعات مخاطب ناموفق بود.");
+                        }
+
+                        const contact = await response.json();
+
+                        document.getElementById("editContactId").value =
+                            contact.id ?? contact.Id;
+
+                        document.getElementById("editFirstName").value =
+                            contact.firstName ?? contact.FirstName ?? "";
+
+                        document.getElementById("editLastName").value =
+                            contact.lastName ?? contact.LastName ?? "";
+
+                        document.getElementById("editPhone").value =
+                            contact.phoneNumber ?? contact.PhoneNumber ?? "";
+
+                        document.getElementById("editEmail").value =
+                            contact.email ?? contact.Email ?? "";
+
+                        document.getElementById("editAddress").value =
+                            contact.address ?? contact.Address ?? "";
+
+                        editModal.show();
+
+                    }
+                    catch (error) {
+
+                        alert(error.message);
+
+                    }
+                    finally {
+
+                        this.disabled = false;
+                        saveEditButton.disabled = false;
+
+                    }
+
+                });
 
             });
 
-            if (noResult) {
-                noResult.style.display =
-                    visibleCount === 0 && searchValue !== ""
-                    ? ""
-                    : "none";
-            }
+
+            // Edit Form Validation
+            editForm.addEventListener("submit", function (event) {
+
+                if (!editForm.checkValidity()) {
+                    event.preventDefault();
+                    editForm.reportValidity();
+                    return;
+                }
+
+                saveEditButton.disabled = true;
+
+                saveEditButton.innerHTML =
+                    '<span class="spinner-border spinner-border-sm"></span> در حال ذخیره...';
+
+            });
+
+
+            // Delete Modal
+            const deleteModalElement =
+                document.getElementById("deleteContactModal");
+
+            const deleteModal =
+                bootstrap.Modal.getOrCreateInstance(deleteModalElement);
+
+            document.querySelectorAll(".delete-btn").forEach(button => {
+
+                button.addEventListener("click", function () {
+
+                    document.getElementById("deleteContactId").value =
+                        this.dataset.contactId;
+
+                    document.getElementById("deleteContactName").textContent =
+                        this.dataset.contactName;
+
+                    deleteModal.show();
+
+                });
+
+            });
+
+
+            // Create Form Loading
+            document.querySelectorAll(
+                '#createContactModal form, #deleteContactModal form'
+            ).forEach(form => {
+
+                form.addEventListener("submit", function () {
+
+                    const submitButton =
+                        this.querySelector('button[type="submit"]');
+
+                    if (submitButton) {
+                        submitButton.disabled = true;
+                    }
+
+                });
+
+            });
+
+
+            // Auto Hide Alerts
+            setTimeout(() => {
+
+                document.querySelectorAll(".custom-alert").forEach(alert => {
+
+                    if (alert.classList.contains("alert-success-custom")) {
+                        alert.style.opacity = "0";
+                        setTimeout(() => alert.remove(), 300);
+                    }
+
+                });
+
+            }, 5000);
 
         });
 
-        function normalizeText(text) {
-
-            return text
-                .toLowerCase()
-                .replace(/[۰-۹]/g, digit =>
-                    "۰۱۲۳۴۵۶۷۸۹".indexOf(digit))
-                .replace(/[٠-٩]/g, digit =>
-                    "٠١٢٣٤٥٦٧٨٩".indexOf(digit))
-                .trim();
-
-        }
     </script>
 }
-
