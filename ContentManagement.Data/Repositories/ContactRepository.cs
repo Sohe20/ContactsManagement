@@ -3,6 +3,7 @@ using ContactsManagement.Business.Interfaces;
 using ContactsManagement.Business.Models;
 using ContactsManagement.Data.Context;
 using System.Xml.Linq;
+using Microsoft.EntityFrameworkCore;
 
 namespace ContactsManagement.Data.Repositories
 {
@@ -17,7 +18,7 @@ namespace ContactsManagement.Data.Repositories
 
         public async Task<IEnumerable<Contact>> GetAllAsync()
         {
-            return await Task.FromResult(_context.Contacts.ToList());
+            return await _context.Contacts.ToListAsync();
         }
 
         public async Task<Contact?> GetByIdAsync(int id)
@@ -50,13 +51,11 @@ namespace ContactsManagement.Data.Repositories
 
         public async Task<IEnumerable<Contact>> SearchAsync(string searchTerm)
         {
-            return await Task.FromResult(
-                _context.Contacts
-                    .Where(c => c.FirstName.Contains(searchTerm) ||
-                                c.LastName.Contains(searchTerm) ||
-                                c.PhoneNumber.Contains(searchTerm))
-                    .ToList()
-            );
+            return await _context.Contacts
+                .Where(c => c.FirstName.Contains(searchTerm) ||
+                            c.LastName.Contains(searchTerm) ||
+                            c.PhoneNumber.Contains(searchTerm))
+                .ToListAsync();
         }
     }
 }
