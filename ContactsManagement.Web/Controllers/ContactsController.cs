@@ -1,4 +1,5 @@
-﻿using ContactsManagement.Business.Models;
+﻿
+using ContactsManagement.Business.Models;
 using ContactsManagement.Business.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
@@ -19,47 +20,80 @@ namespace ContactsManagement.Web.Controllers
             return View(contacts);
         }
 
+        // Create Contact
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(Contact contact)
         {
-            Console.WriteLine("Create Action Called!");
-
             if (!ModelState.IsValid)
             {
-                Console.WriteLine("ModelState Is Invalid!");
-
-                foreach (var item in ModelState)
-                {
-                    foreach (var error in item.Value.Errors)
-                    {
-                        Console.WriteLine(
-                            $"{item.Key}: {error.ErrorMessage}"
-                        );
-                    }
-                }
-
                 TempData["ErrorMessage"] = "اطلاعات فرم معتبر نیست.";
-
                 return RedirectToAction(nameof(Index));
             }
 
             try
             {
-                Console.WriteLine("ModelState Is Valid!");
-
                 await _contactService.CreateAsync(contact);
 
-                Console.WriteLine("Contact Saved Successfully!");
-
-                TempData["SuccessMessage"] = "مخاطب با موفقیت ثبت شد.";
+                TempData["SuccessMessage"] =
+                    "مخاطب با موفقیت ثبت شد.";
             }
             catch (Exception ex)
             {
-                Console.WriteLine(ex.ToString());
-
-                TempData["ErrorMessage"] = ex.InnerException?.Message ?? ex.Message;
+                TempData["ErrorMessage"] =
+                    ex.InnerException?.Message ?? ex.Message;
             }
+
+            return RedirectToAction(nameof(Index));
+        }
+
+        // Edit Contact - GET
+        [HttpGet]
+        public async Task<IActionResult> Edit(int id)
+        {
+            var contact = await _contactService.GetByIdAsync(id);
+
+            if (contact == null)
+            {
+                return NotFound();
+            }
+
+            return View(contact);
+        }
+
+        // Edit Contact - POST
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(int id, Contact contact)
+        {
+            if (id != contact.Id)
+            {
+                return BadRequest();
+            }
+
+            if (!ModelState.IsValid)
+            {
+                return View(contact);
+            }
+
+            var existingContact =
+                await _contactService.GetByIdAsync(id);
+
+            if (existingContact == null)
+            {
+                return NotFound();
+            }
+
+            existingContact.FirstName = contact.FirstName;
+            existingContact.LastName = contact.LastName;
+            existingContact.PhoneNumber = contact.PhoneNumber;
+            existingContact.Email = contact.Email;
+            existingContact.Address = contact.Address;
+
+            await _contactService.UpdateAsync(existingContact);
+
+            TempData["SuccessMessage"] =
+                "اطلاعات مخاطب با موفقیت ویرایش شد.";
 
             return RedirectToAction(nameof(Index));
         }

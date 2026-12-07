@@ -103,9 +103,12 @@
                 <td>@(contact.Address ?? "-")</td>
 
                 <td>
-                    <button class="btn btn-sm btn-outline-primary">
-                        ویرایش
-                    </button>
+                     <a asp-controller="Contacts"
+                         asp-action="Edit"
+                         asp-route-id="@contact.Id"
+                         class="btn btn-sm btn-outline-primary">
+                               ویرایش
+                      </a>
 
                     <button class="btn btn-sm btn-outline-danger">
                         حذف
