@@ -29,7 +29,7 @@ namespace ContactsManagement.Web.Controllers
             if (!ModelState.IsValid)
             {
                 TempData["ErrorMessage"] =
-                    "اطلاعات فرم معتبر نیست.";
+                    "اطلاعات وارد شده معتبر نیست. لطفاً نام، شماره موبایل و ایمیل را بررسی کنید.";
 
                 return RedirectToAction(nameof(Index));
             }
@@ -77,7 +77,7 @@ namespace ContactsManagement.Web.Controllers
             if (!ModelState.IsValid)
             {
                 TempData["ErrorMessage"] =
-                    "اطلاعات وارد شده معتبر نیست.";
+                    "اطلاعات وارد شده معتبر نیست. لطفاً فیلدها را بررسی کنید.";
 
                 return RedirectToAction(nameof(Index));
             }
@@ -98,8 +98,10 @@ namespace ContactsManagement.Web.Controllers
                 existingContact.FirstName = contact.FirstName;
                 existingContact.LastName = contact.LastName;
                 existingContact.PhoneNumber = contact.PhoneNumber;
+                existingContact.AlternativePhone = contact.AlternativePhone;
                 existingContact.Email = contact.Email;
                 existingContact.Address = contact.Address;
+                existingContact.Description = contact.Description;
 
                 await _contactService.UpdateAsync(existingContact);
 

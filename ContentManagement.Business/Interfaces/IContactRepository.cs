@@ -9,6 +9,8 @@ namespace ContactsManagement.Business.Interfaces
 
         Task<Contact?> GetByIdAsync(int id);
 
+        Task<Contact?> GetByPhoneNumberAsync(string phoneNumber);
+
         Task CreateAsync(Contact contact);
 
         Task UpdateAsync(Contact contact);

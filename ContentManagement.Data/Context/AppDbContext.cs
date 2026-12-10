@@ -1,4 +1,5 @@
-﻿using ContactsManagement.Business.Models;
+﻿
+using ContactsManagement.Business.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace ContactsManagement.Data.Context
@@ -11,5 +12,18 @@ namespace ContactsManagement.Data.Context
         }
 
         public DbSet<Contact> Contacts { get; set; }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+
+            modelBuilder.Entity<Contact>(entity =>
+            {
+                entity.HasKey(c => c.Id);
+
+                entity.HasIndex(c => c.PhoneNumber)
+                      .IsUnique();
+            });
+        }
     }
 }
